@@ -540,14 +540,20 @@ footer{font-size:12px;color:var(--muted)}
 .dsum .dr s{color:var(--muted)}.dsum .cpd{margin:0}
 @media (max-width:480px){.dsum .dr{grid-template-columns:1fr;gap:2px}}
 .docmode .card .icode,.docmode .card .short{display:none}.docmode .card h3{font-size:16.5px}
-.docmode #cartbtn,.docmode .mnav .onav,.docmode .qadd,.docmode #oadd{display:none!important}
+
 .ubadge{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;background:rgba(255,255,255,.94);border:1px solid #d6e3de;box-shadow:0 4px 12px -6px rgba(0,0,0,.4);color:#12302a;line-height:1.15;max-width:calc(100% - 20px)}
 .ubadge i{font-style:normal;font-size:16px}.ubadge b{font-size:12.5px;font-weight:800;white-space:nowrap}.ubadge small{font-family:var(--ar);font-size:11.5px;color:#1b6b4f;font-weight:700;white-space:nowrap;border-inline-start:1px solid #d6e3de;padding-inline-start:6px}
 .card .pic .ubadge{bottom:8px;right:8px}
 .shead .ubadge{top:60px;bottom:auto;right:12px;padding:6px 12px}.shead .ubadge b{font-size:14px}.shead .ubadge small{font-size:13px}
 .dtile{position:relative}.dtile .ubadge{position:static;justify-self:start;margin-top:-4px;box-shadow:none}
 @media (max-width:820px){.card .pic .ubadge{flex-wrap:wrap;gap:2px 5px}.card .pic .ubadge small{border:0;padding:0}}
-.dtile .ubadge{flex-wrap:wrap;gap:1px 6px;max-width:100%;padding:3px 8px}.dtile .ubadge small{border:0;padding:0}.dtile .ubadge b{font-size:12px}.card .tags2 .units,#sbody .tags2 .units{display:none!important}</style>
+.dtile .ubadge{flex-wrap:wrap;gap:1px 6px;max-width:100%;padding:3px 8px}.dtile .ubadge small{border:0;padding:0}.dtile .ubadge b{font-size:12px}#odlg .obody{flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#odlg{overscroll-behavior:contain}#oscrim{overscroll-behavior:contain;touch-action:none}html:has(#odlg.on),html:has(#odlg.on) body{overflow:hidden!important}.cfav{position:absolute;left:8px;bottom:8px;z-index:3;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.94);border:1px solid #d6e3de;box-shadow:0 4px 12px -6px rgba(0,0,0,.4);font-size:19px;line-height:1;color:#b8c4c0;display:grid;place-items:center;padding:0}
+.cfav.on{color:#f5a400}
+.dfavf{margin-inline-start:auto;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:99px;padding:6px 14px;font:800 13.5px inherit;font-family:inherit;cursor:pointer}
+.dfavf.on{background:#f5a400;border-color:#f5a400;color:#fff}.dfavf b{margin-inline-start:4px}
+.sect-h{gap:10px;flex-wrap:wrap}
+.favempty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);font-weight:700}
+</style>
 
 <script data-goatcounter="https://hani3mara.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -1629,6 +1635,21 @@ const mark=()=>{
  const sh=document.querySelector("#sheet .shead");if(sh&&!sh.querySelector(".ubadge")&&typeof cur!=="undefined"){const nm=document.querySelector("#sbody h2")?.textContent||"";const p=P.find(x=>nm.includes(x.n.replace(/^ActivLab\s*/,"")));if(p)sh.insertAdjacentHTML("beforeend",window.__ub(p))}
 };
 new MutationObserver(()=>mark()).observe(document.body,{childList:true,subtree:true});mark();
+})();
+
+
+/* ===== Favorites on desktop cards + favorites filter (both views) ===== */
+(function(){
+let favOnly=false;
+function stars(){document.querySelectorAll("#grid .card").forEach(c=>{const pic=c.querySelector(".pic");if(!pic)return;let s=pic.querySelector(".cfav");if(!s){pic.insertAdjacentHTML("beforeend",`<button type="button" class="cfav" data-cfav="${c.dataset.id}" aria-label="Favorite">★</button>`);s=pic.querySelector(".cfav")}s.classList.toggle("on",isFav(c.dataset.id))})}
+function chip(){const h=document.querySelector("#grid")?.previousElementSibling;if(!h)return;let b=h.querySelector(".dfavf");if(!b){h.insertAdjacentHTML("beforeend",`<button type="button" class="dfavf">★ Favorites<b></b></button>`);b=h.querySelector(".dfavf")}b.classList.toggle("on",favOnly);b.querySelector("b").textContent=FAV.length?FAV.length:""}
+function filt(){const g=document.getElementById("grid");if(!g)return;g.querySelectorAll(".favempty").forEach(e=>e.remove());if(!favOnly)return;g.querySelectorAll(".dmore").forEach(e=>e.remove());let n=0;g.querySelectorAll(".card").forEach(c=>{const k=isFav(c.dataset.id);c.style.display=k?"":"none";if(k)n++});if(!n)g.insertAdjacentHTML("beforeend",`<div class="favempty">Tap ★ on any product to save it here · اضغط ★ لحفظ المنتج هنا</div>`)}
+const _g=grid;grid=function(){_g();stars();chip();filt()};
+document.addEventListener("click",e=>{
+ const s=e.target.closest("[data-cfav]");if(s){e.stopPropagation();e.preventDefault();toggleFav(s.dataset.cfav);stars();chip();filt();return}
+ const f=e.target.closest(".dfavf");if(f){e.stopPropagation();favOnly=!favOnly;grid();return}
+},true);
+grid();
 })();
 
 </script>
